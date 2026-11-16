@@ -787,6 +787,8 @@ export default function App() {
               <ChatInput
                 disabled={!activeTask}
                 waiting={activeStream.streaming}
+                streamEvents={activeStream.streamEvents}
+                streamText={activeStream.streamText}
                 queuedMessages={activeQueuedMessages}
                 queuePaused={activeQueuePaused}
                 onRemoveQueued={handleRemoveQueued}
@@ -794,6 +796,7 @@ export default function App() {
                 onResumeQueue={handleResumeQueue}
                 onStop={handleStop}
                 onSend={handleSend}
+                taskId={activeTaskId}
                 onRagUploadComplete={handleRagUploadComplete}
               />
             }
