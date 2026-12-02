@@ -58,7 +58,7 @@ vector_index_name = project_name
 |------|------|
 | `role-knowledge-base-for-{project_name}-{region}` | Bedrock Knowledge Base용 역할 |
 | `role-agent-for-{project_name}-{region}` | Bedrock Agent용 역할 |
-| `role-agentcore-gateway-websearch-for-{project_name}` | AgentCore Web Search Gateway용 역할 |
+| `role-agentcore-managed-agent-for-{project_name}` | AgentCore Web Search Gateway용 역할 |
 
 ### 3. Neptune Analytics (GraphRAG)
 - **그래프**: `rag-project` (32 m-NCU, 벡터 차원 1024)
@@ -77,7 +77,7 @@ vector_index_name = project_name
 - **sharing_url**: `https://{cloudfront_domain}` → `application/config.json`에 저장
 
 ### 6. AgentCore Web Search Gateway
-- **Gateway**: `gateway-websearch` (`us-east-1`)
+- **Gateway**: `managed-agent` (`us-west-2`)
 - **Target**: 관리형 `web-search` 커넥터
 
 ---
