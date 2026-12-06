@@ -11,7 +11,8 @@ botocore>=1.43.32
 langchain_aws>=1.6.1
 langchain[mcp]>=1.4.0
 langchain_community>=0.4.2
-langchain-openai>=1.3.3
+langchain-openai
+langchain-anthropic>=1.3.3
 openai>=2.41.0
 langgraph>=1.2.7
 langgraph-supervisor>=0.0.31
