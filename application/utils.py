@@ -45,7 +45,7 @@ def sanitize_user_path_segment(user_id: str | None) -> str | None:
         raw
         .replace("/", "_")
         .replace("\\", "_")
-        .replace("..", "_")
+        .replace("..", "_").lower()
     )
     return segment or None
 
@@ -913,10 +913,8 @@ def _sanitize_s3_user_segment(user_id: str | None) -> str | None:
     if not user_id:
         return None
     segment = str(user_id).strip()
-    if "@" in segment:
-        segment = segment.split("@", 1)[0].strip()
     segment = (
-        segment.replace("/", "_").replace("\", "_").replace("..", "_")
+        segment.replace("/", "_").replace("\\", "_").replace("..", "_")
     )
     return segment or None
 
