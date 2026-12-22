@@ -449,7 +449,7 @@ def get_chat(extended_thinking):
             return gateway_chat
 
 
-    if "fable" in modelId.lower():
+    if bedrock_data_retention.requires_aws_review(modelId):
         bedrock_data_retention.ensure_fable_data_retention(
             modelId,
             bedrock_region=bedrock_region,
@@ -932,7 +932,7 @@ def get_parallel_processing_chat(models, selected):
     maxOutputTokens = 4096
     logger.info(f'selected_chat: {selected}, bedrock_region: {bedrock_region}, modelId: {modelId}, model_type: {model_type}')
 
-    if "fable" in modelId.lower():
+    if bedrock_data_retention.requires_aws_review(modelId):
         bedrock_data_retention.ensure_fable_data_retention(
             modelId,
             bedrock_region=bedrock_region,
