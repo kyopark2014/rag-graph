@@ -17,7 +17,7 @@ from botocore.exceptions import ClientError
 project_name = "rag-graph"
 region = "us-west-2"
 AGENTCORE_GATEWAY_REGION = "us-west-2"
-AGENTCORE_WEBSEARCH_GATEWAY_NAME = "managed-agent"
+AGENTCORE_WEBSEARCH_GATEWAY_NAME = "agent-gateway"
 vector_index_name = project_name
 neptune_graph_name = project_name
 # Shared with agent-skills / other rag-project apps
@@ -430,16 +430,16 @@ def _list_all_agentcore_gateway_targets(gateway_id: str):
     return targets
 
 def delete_agentcore_websearch_gateway(confirmed: bool = False) -> bool:
-    """Delete AgentCore managed-agent gateway (websearch target) and its targets.
+    """Delete AgentCore agent-gateway gateway (websearch target) and its targets.
 
     Returns True when the gateway was deleted or did not exist.
     Returns False when the user declined deletion or deletion failed.
     """
-    logger.info("[3/6] Deleting AgentCore managed-agent gateway")
+    logger.info("[3/6] Deleting AgentCore agent-gateway gateway")
 
     if not confirmed:
         logger.info(
-            "  Skipping managed-agent gateway deletion (default: no)."
+            "  Skipping agent-gateway gateway deletion (default: no)."
         )
         return False
 

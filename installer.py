@@ -17,7 +17,7 @@ from botocore.exceptions import ClientError
 project_name = "rag-graph"  # at least 3 characters
 region = "us-west-2"
 AGENTCORE_GATEWAY_REGION = "us-west-2"
-AGENTCORE_WEBSEARCH_GATEWAY_NAME = "managed-agent"
+AGENTCORE_WEBSEARCH_GATEWAY_NAME = "agent-gateway"
 AGENTCORE_WEBSEARCH_TARGET_NAME = "websearch"
 vector_index_name = project_name
 neptune_graph_name = project_name
@@ -1108,7 +1108,7 @@ def _ensure_websearch_gateway_target(gateway_id: str) -> str:
 
 
 def get_or_create_agentcore_websearch_gateway(gateway_service_role_arn: str) -> Dict[str, str]:
-    """Create or reuse shared managed-agent gateway with the managed web-search connector."""
+    """Create or reuse shared agent-gateway gateway with the managed web-search connector."""
     logger.info("[2/5] Creating/reusing shared AgentCore Web Search gateway")
 
     gateway_id = None
