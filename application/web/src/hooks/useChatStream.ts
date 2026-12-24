@@ -6,6 +6,11 @@ import { chatService } from "../services/chatService";
 const TOOL_INPUT_INFO_RE = /^Tool: .+?, Input:/s;
 const TOOL_RESULT_INFO_RE = /^Tool Result: /s;
 
+function isPlaceholderToolId(toolUseId: string | undefined, tool: string | undefined): boolean {
+  if (!toolUseId) return true;
+  return !!tool && toolUseId === tool;
+}
+
 function upsertToolEvent(prev: ToolEvent[], incoming: ToolEvent): ToolEvent[] {
   // Stamp receive time once; a repeated tool event (args arrive after the call
   // starts) keeps the original time so the duration measures call -> result.
@@ -38,8 +43,14 @@ function upsertToolEvent(prev: ToolEvent[], incoming: ToolEvent): ToolEvent[] {
       return next;
     }
     if (event.type === "tool" && event.tool) {
+      // Fold only into a card that still has a placeholder id (the call began
+      // before its id was known). Parallel calls of the same tool each keep
+      // their own card.
       const byName = prev.findIndex(
-        (e) => e.type === "tool" && e.tool === event.tool,
+        (e) =>
+          e.type === "tool" &&
+          e.tool === event.tool &&
+          isPlaceholderToolId(e.toolUseId, e.tool),
       );
       if (byName >= 0) {
         const next = [...prev];
