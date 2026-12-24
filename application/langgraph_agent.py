@@ -1386,6 +1386,16 @@ async def call_model(state: State, config):
 
     tools = config.get("configurable", {}).get("tools")
     system = config.get("configurable", {}).get("system_prompt")
+    ts_cfg = (config.get("configurable") or {}).get("tool_search")
+    if tools and ts_cfg:
+        # Deferred tool loading: bind core + tools loaded by earlier search_tools calls.
+        import tool_search
+
+        discovered = tool_search.discovered_from_messages(
+            state["messages"], ts_cfg["deferred"]
+        )
+        tools = tool_search.visible_tools(tools, ts_cfg, discovered)
+        logger.info(f"tool_search: bound={len(tools)} discovered={discovered}")
 
     reasoning_mode = getattr(chat, 'reasoning_mode', 'Disable')
     active_model_id = getattr(chat, "model_id", None)
@@ -1654,6 +1664,7 @@ async def create_agent(
         chat.user_id = session_user_id
 
     # builtin tools
+    mcp_tool_servers = {}  # tool_name -> MCP server name (used by tool_search)
     tools = get_builtin_tools()
     logger.info(f"builtin_tools count: {len(tools)}")
         
@@ -1680,6 +1691,8 @@ async def create_agent(
                 async with MCPAdapter({"mcpServers": {server_name: params}}) as adapter:
                     logger.info(f"MCP client is initialized successfully")
                     _tools = await adapter.list_tools()
+                for _t in _tools:
+                    mcp_tool_servers[_t.name] = server_name
                 mcp_tools.extend(_tools)
             except Exception as _mcp_err:
                 logger.error(f"Failed to load MCP server '{server_name}': {_mcp_err}")
@@ -1716,6 +1729,14 @@ async def create_agent(
     tool_list = [tool.name for tool in tools] if tools else []
     logger.info(f"tool_list: {tool_list}")
 
+
+    # Deferred tool loading (default on; applies only when many tools are deferred).
+    import tool_search
+
+    tools, tool_search_cfg, tool_search_hint = tool_search.apply(tools, mcp_tool_servers)
+    if tool_search_hint:
+        system_prompt = (system_prompt or "") + "\n" + tool_search_hint
+
     if not tools:
         logger.warning("No tools available, using general conversation mode")
         return None, None
@@ -1725,7 +1746,7 @@ async def create_agent(
         app = buildChatAgentWithHistory(tools)
         config = {
             "recursion_limit": 500,
-            "configurable": {"thread_id": thread_id},
+            "configurable": {"thread_id": thread_id, "tool_search": tool_search_cfg},
             "tools": tools,
             "system_prompt": system_prompt,
         }
@@ -1733,7 +1754,7 @@ async def create_agent(
         app = buildChatAgent(tools)
         config = {
             "recursion_limit": 500,
-            "configurable": {"thread_id": thread_id},
+            "configurable": {"thread_id": thread_id, "tool_search": tool_search_cfg},
             "tools": tools,
             "system_prompt": system_prompt,
         }        
