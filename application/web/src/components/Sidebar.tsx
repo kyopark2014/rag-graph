@@ -591,7 +591,7 @@ export function Sidebar({
               </label>
               <label className="sidebar-menu-btn settings-toggle">
                 <KnowledgeGraphIcon className="sidebar-icon" />
-                <span>Knowledge Graph</span>
+                <span>Conversation Map</span>
                 <input
                   type="checkbox"
                   checked={knowledgeGraphEnabled}
