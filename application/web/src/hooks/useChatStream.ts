@@ -6,7 +6,22 @@ import { chatService } from "../services/chatService";
 const TOOL_INPUT_INFO_RE = /^Tool: .+?, Input:/s;
 const TOOL_RESULT_INFO_RE = /^Tool Result: /s;
 
-function upsertToolEvent(prev: ToolEvent[], event: ToolEvent): ToolEvent[] {
+function upsertToolEvent(prev: ToolEvent[], incoming: ToolEvent): ToolEvent[] {
+  // Stamp receive time once; a repeated tool event (args arrive after the call
+  // starts) keeps the original time so the duration measures call -> result.
+  const existing =
+    incoming.type === "tool" || incoming.type === "tool_result"
+      ? prev.find(
+          (e) =>
+            e.type === incoming.type &&
+            e.toolUseId &&
+            e.toolUseId === incoming.toolUseId,
+        )
+      : undefined;
+  const event: ToolEvent = {
+    ...incoming,
+    receivedAt: existing?.receivedAt ?? incoming.receivedAt ?? Date.now(),
+  };
   if (event.type === "info") {
     const data = event.data ?? "";
     if (TOOL_INPUT_INFO_RE.test(data) || TOOL_RESULT_INFO_RE.test(data)) {
@@ -28,10 +43,12 @@ function upsertToolEvent(prev: ToolEvent[], event: ToolEvent): ToolEvent[] {
       );
       if (byName >= 0) {
         const next = [...prev];
+        // Same call seen again (args filled in): keep the first receive time.
+        const firstSeen = next[byName].receivedAt ?? event.receivedAt;
         next[byName] =
           event.toolUseId && event.toolUseId !== event.tool
-            ? event
-            : { ...next[byName], ...event };
+            ? { ...event, receivedAt: firstSeen }
+            : { ...next[byName], ...event, receivedAt: firstSeen };
         return next;
       }
     }

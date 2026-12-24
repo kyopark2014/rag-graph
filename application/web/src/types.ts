@@ -25,7 +25,11 @@ export interface ToolEvent {
   skillName?: string;
   input?: unknown;
   toolUseId?: string;
-  data?: string;
+  data?: string;  /**
+   * Client-side receive time (ms since epoch), set while streaming only.
+   * Used to show how long a tool call took; not persisted.
+   */
+  receivedAt?: number;
 }
 
 export interface Message {
