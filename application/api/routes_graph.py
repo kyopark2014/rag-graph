@@ -30,7 +30,7 @@ def graph_status(request: Request) -> dict:
         "available": False,
         "status": "unavailable",
         "message": (
-            "Local Knowledge Graph UI is not available in graph-rag. "
+            "Local Conversation Map UI is not available in graph-rag. "
             "Use Bedrock Knowledge Base (knowledge base MCP / RAG upload)."
         ),
     }
@@ -41,7 +41,7 @@ def rebuild_graph(request: Request) -> dict:
     require_user_id(request)
     raise HTTPException(
         status_code=501,
-        detail="Local Knowledge Graph rebuild is not available in graph-rag",
+        detail="Local Conversation Map rebuild is not available in graph-rag",
     )
 
 
@@ -50,7 +50,7 @@ def get_user_graph(request: Request):
     require_user_id(request)
     return HTMLResponse(
         "<!doctype html><html><body style='font-family:sans-serif;padding:2rem'>"
-        "<h1>Knowledge Graph UI unavailable</h1>"
+        "<h1>Conversation Map UI unavailable</h1>"
         "<p>graph-rag uses Amazon Bedrock Knowledge Bases GraphRAG "
         "(Neptune). Use the <strong>knowledge base</strong> MCP server "
         "or document upload for retrieval.</p>"

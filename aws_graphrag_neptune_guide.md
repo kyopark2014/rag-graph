@@ -34,7 +34,7 @@
 
 ## 1. GraphRAG 개요
 
-**GraphRAG**는 기존 벡터 기반 RAG에 **지식 그래프(Knowledge Graph)** 를 결합하여 LLM의 응답 품질을 향상시키는 기술입니다.
+**GraphRAG**는 기존 벡터 기반 RAG에 **지식 그래프(Conversation Map)** 를 결합하여 LLM의 응답 품질을 향상시키는 기술입니다.
 
 ### 기존 RAG의 한계
 
@@ -832,6 +832,6 @@ retrieval_config = {
 | Neptune GraphRAG 메타데이터 필터링 Best Practices | https://docs.aws.amazon.com/neptune-analytics/latest/userguide/best-practices-graphrag-filters.html |
 | Bedrock GraphRAG GA 발표 블로그 | https://aws.amazon.com/blogs/machine-learning/announcing-general-availability-of-amazon-bedrock-knowledge-bases-graphrag-with-amazon-neptune-analytics |
 | GraphRAG 애플리케이션 구축 가이드 블로그 | https://aws.amazon.com/blogs/machine-learning/build-graphrag-applications-using-amazon-bedrock-knowledge-bases |
-| Neptune + Bedrock Knowledge Graph 블로그 | https://aws.amazon.com/blogs/database/using-knowledge-graphs-to-build-graphrag-applications-with-amazon-bedrock-and-amazon-neptune |
+| Neptune + Bedrock Conversation Map 블로그 | https://aws.amazon.com/blogs/database/using-knowledge-graphs-to-build-graphrag-applications-with-amazon-bedrock-and-amazon-neptune |
 | GraphRAG Toolkit GitHub (오픈소스) | https://github.com/awslabs/graphrag-toolkit |
 | GraphRAG Toolkit 소개 블로그 | https://aws.amazon.com/blogs/database/introducing-the-graphrag-toolkit |
