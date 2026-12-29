@@ -92,7 +92,21 @@ def partition(tools: list, tool_servers: dict[str, str]) -> tuple[list, list]:
 
 
 def _tokens(text: str) -> list[str]:
-    return re.findall(r"[a-z0-9가-힣]+", (text or "").lower())
+    # Latin and Hangul are split apart so that "s3에" yields "s3".
+    return re.findall(r"[a-z0-9]+|[가-힣]+", (text or "").lower())
+
+
+def _in_description(q: str, desc_tokens: set[str]) -> bool:
+    """Exact word match; Hangul words also match on their first two syllables.
+
+    Korean attaches particles and endings to the end of a word ("날씨를") and
+    builds compounds ("단기예보"), so whole-word matching misses most queries.
+    """
+    if q in desc_tokens:
+        return True
+    if len(q) < 2 or not "가" <= q[0] <= "힣":
+        return False
+    return any(q[:2] in d for d in desc_tokens)
 
 
 def _first_line(text: str, limit: int = 120) -> str:
@@ -123,7 +137,7 @@ def _score(tool, server: str, query_tokens: list[str]) -> int:
             score += 2
         if q in arg_t:
             score += 1
-        if q in desc_t:
+        if _in_description(q, desc_t):
             score += 1
     return score
 

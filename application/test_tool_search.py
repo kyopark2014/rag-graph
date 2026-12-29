@@ -5,6 +5,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import StructuredTool
 
@@ -204,3 +205,36 @@ def test_discovered_handles_list_content():
         name="search_tools",
     )
     assert ts.discovered_from_messages([msg], ["vault_read"]) == ["vault_read"]
+
+
+@pytest.mark.parametrize("query", ["날씨", "날씨를", "서울 날씨 알려줘", "weather를"])
+def test_korean_query_matches_description(query):
+    tool = _tool("get_weather", "도시의 날씨를 조회합니다. Get weather.")
+    assert ts._score(tool, "korea-weather", ts._tokens(query)) > 0
+
+
+def test_korean_compound_and_unrelated_words():
+    tool = _tool("get_forecast", "기상청 단기예보를 조회합니다.")
+    assert ts._score(tool, "korea-weather", ts._tokens("예보")) > 0
+    assert ts._score(tool, "korea-weather", ts._tokens("주식 가격")) == 0
+
+
+class _Captured(Exception):
+    pass
+
+
+def _capturing_client():
+    """Real Bedrock client with dummy credentials that records instead of sending."""
+    client = boto3.client(
+        "bedrock-runtime",
+        region_name="us-west-2",
+        aws_access_key_id="test",
+        aws_secret_access_key="test",
+    )
+
+    def capture(**kwargs):
+        raise _Captured(kwargs)
+
+    for method in ("converse", "invoke_model", "invoke_model_with_response_stream"):
+        setattr(client, method, capture)
+    return client
